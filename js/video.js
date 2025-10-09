@@ -21,8 +21,8 @@ const loadCategories = () => {
 }
 
 // videos
-const loadVideos = () => {
-    fetch("https://openapi.programming-hero.com/api/phero-tube/videos")
+const loadVideos = (searchText = "") => {
+    fetch(`https://openapi.programming-hero.com/api/phero-tube/videos?title=${searchText}`)
         .then((res) => res.json())
         .then((data) => displayVideos(data.videos))
         .catch((error) => console.log(error))
@@ -40,6 +40,24 @@ const loadCategoriesVideos = (id)=>{
             displayVideos(data.category)
         })
         .catch((error) => console.log(error))
+}
+
+const loadDetails = async(videoId) =>{
+    const uri = `https://openapi.programming-hero.com/api/phero-tube/video/${videoId}`
+    const res = await fetch(uri);
+    const data = await res.json();
+    displayDetaisls(data.video)
+} 
+const displayDetaisls =(video)=>{
+    console.log(video);
+    const detailContainer =document.getElementById("modal-content")
+    detailContainer.innerHTML = `
+    <img src="${video.thumbnail}"/>
+    <p class="p-4">${video.description}</p>
+    `
+
+
+    document.getElementById("coustomModal").showModal()
 }
 
 //  {
@@ -80,7 +98,7 @@ const displayVideos = (videos) => {
     }
     // console.log(videos);
     videos.forEach(video => {
-        console.log(video);
+        // console.log(video);
         const card = document.createElement("div");
         card.classList = " card "
         card.innerHTML = `
@@ -104,7 +122,10 @@ const displayVideos = (videos) => {
                 ${video.authors[0].verified == true ? `<img class="w-5" src="https://img.icons8.com/?size=96&id=D9RtvkuOe31p&format=png"/>` : ""}
             
             </div>
-            <p class="text-gray-400 ">${video.others.views} views</p>
+                <p class="text-gray-400 ">${video.others.views} views</p>
+            <div>
+                <p><button onclick="loadDetails('${video.video_id}')" class="btn bg-red-400 btn-sm btn-error my-2">Details</button></p>
+            </div>
         </div>
     </div>
   </div>
@@ -121,7 +142,7 @@ const displayCategories = (categories) => {
         // console.log(item);
         const buttonContainer = document.createElement('div');
         buttonContainer.innerHTML = `
-        <button id="btn-${item.category_id}" onclick="loadCategoriesVideos(${item.category_id})" class="btn category-btn">
+        <button  id="btn-${item.category_id}" onclick="loadCategoriesVideos(${item.category_id})" class="btn category-btn">
             ${item.category}
         </button>
 
@@ -130,6 +151,8 @@ const displayCategories = (categories) => {
     })
 }
 
-
+document.getElementById("search-input").addEventListener("keyup",(e)=>{
+loadVideos(e.target.value);
+})
 loadCategories()
 loadVideos()
